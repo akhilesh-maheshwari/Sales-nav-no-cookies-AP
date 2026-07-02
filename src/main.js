@@ -33,11 +33,11 @@ try {
   // ──────────────────────────────
   // PRICING MAP
   // ──────────────────────────────
-  const PRICE_PER_LEAD = {
-    'Exports'            : 0.005,
-    'Email + Enrichment' : 0.010,
-    'Email + Waterfall'  : 0.015,
-  };
+const PRICE_PER_LEAD = {
+  'Exports'            : 0.003,
+  'Email + Enrichment' : 0.005,
+  'Email + Waterfall'  : 0.025,
+};
 
   const pricePerLead = PRICE_PER_LEAD[serviceOption1] ?? 0.005;
   console.log('Price/lead : $', pricePerLead);
