@@ -35,8 +35,8 @@ try {
   // ──────────────────────────────
 const PRICE_PER_LEAD = {
   'Exports'            : 0.003,
-  'Email + Enrichment' : 0.005,
-  'Email + Waterfall'  : 0.025,
+  'Exports + Email Enrichment' : 0.005,
+  'Exports + Waterfall Enrichment'  : 0.025,
 };
 
   const pricePerLead = PRICE_PER_LEAD[serviceOption1] ?? 0.005;
@@ -47,8 +47,8 @@ const PRICE_PER_LEAD = {
   // ──────────────────────────────
   const EVENT_NAME_MAP = {
     'Exports'            : 'Exports',
-    'Email + Enrichment' : 'Email_Enrichment',
-    'Email + Waterfall'  : 'Email_Waterfall',
+    'Exports + Email Enrichment' : 'Email_Enrichment',
+    'Exports + Waterfall Enrichment'  : 'Email_Waterfall',
   };
 
   const chargeEventName = EVENT_NAME_MAP[serviceOption1] || 'Exports';
