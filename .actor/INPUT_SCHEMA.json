@@ -27,7 +27,7 @@
       "editor": "select",
       "enum": ["Exports", "Exports + Email Enrichment", "Exports + Waterfall Enrichment"],
       "enumTitles": ["Exports", "Exports + Email Enrichment", "Exports + Waterfall Enrichment"],
-      "prefill": "Exports"
+      "default": "Exports"
     },
     "fileName": {
       "title": "Name your result file",
