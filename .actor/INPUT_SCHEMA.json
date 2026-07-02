@@ -26,7 +26,7 @@
       "description": "Choose the type of enrichment service to run on your leads.",
       "editor": "select",
       "enum": ["Exports", "Email + Enrichment", "Email + Waterfall"],
-      "enumTitles": ["Exports", "Email + Enrichment", "Email + Waterfall"],
+      "enumTitles": ["Exports", "Exports + Email Enrichment", "Exports + Waterfall Enrichment"],
       "prefill": "Exports"
     },
     "fileName": {
