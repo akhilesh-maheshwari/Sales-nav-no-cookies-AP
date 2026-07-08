@@ -2,6 +2,9 @@ import { Actor } from 'apify';
 
 await Actor.init();
 
+let totalRowsDelivered = 0;
+let totalCharged       = 0;
+
 try {
 
   // ──────────────────────────────
@@ -33,22 +36,22 @@ try {
   // ──────────────────────────────
   // PRICING MAP
   // ──────────────────────────────
-const PRICE_PER_LEAD = {
-  'Exports'            : 0.003,
-  'Exports + Email Enrichment' : 0.005,
-  'Exports + Waterfall Enrichment'  : 0.025,
-};
+  const PRICE_PER_LEAD = {
+    'Exports'                        : 0.003,
+    'Exports + Email Enrichment'     : 0.005,
+    'Exports + Waterfall Enrichment' : 0.025,
+  };
 
   const pricePerLead = PRICE_PER_LEAD[serviceOption1] ?? 0.005;
   console.log('Price/lead : $', pricePerLead);
 
   // ──────────────────────────────
-  // EVENT NAME REMAP (Apify event names can't have spaces or +)
+  // EVENT NAME REMAP
   // ──────────────────────────────
   const EVENT_NAME_MAP = {
-    'Exports'            : 'Exports',
-    'Exports + Email Enrichment' : 'Email_Enrichment',
-    'Exports + Waterfall Enrichment'  : 'Email_Waterfall',
+    'Exports'                        : 'Exports',
+    'Exports + Email Enrichment'     : 'Email_Enrichment',
+    'Exports + Waterfall Enrichment' : 'Email_Waterfall',
   };
 
   const chargeEventName = EVENT_NAME_MAP[serviceOption1] || 'Exports';
@@ -233,11 +236,9 @@ const PRICE_PER_LEAD = {
   // ──────────────────────────────
   // 8. STEP 2 — PROCESS BATCHES
   // ──────────────────────────────
-  let round              = 0;
-  let allOutputLinks     = [];
-  let allBatchResults    = [];
-  let totalCharged       = 0;
-  let totalRowsDelivered = 0;
+  let round           = 0;
+  let allOutputLinks  = [];
+  let allBatchResults = [];
 
   const getNextBatchJobs = async () => {
     try {
@@ -306,10 +307,9 @@ const PRICE_PER_LEAD = {
         console.log(`  ⏳ Batch ${batch_number} — Polling status (request_id: ${request_id})...`);
         console.log(`  ℹ️  Batch ${batch_number} — Polling every 5 min until completed (no timeout).`);
 
-        const pollInterval = 5 * 60 * 1000; // 5 minutes
+        const pollInterval = 5 * 60 * 1000;
         let attempt = 0;
 
-        // ── Wait 30s before first poll ──
         console.log(`  ⏳ Batch ${batch_number} — Waiting 30s before first poll...`);
         await new Promise(r => setTimeout(r, 30000));
 
@@ -374,12 +374,6 @@ const PRICE_PER_LEAD = {
         }
       })
     );
-
-    const hasTimeout = batchStatusResults.some(r => r.status === 'GatewayTimeout');
-    if (hasTimeout) {
-      console.log('\n❌ 504 Gateway Timeout — stopping. Please try again.');
-      break;
-    }
 
     const batchResults = [];
 
@@ -464,7 +458,7 @@ const PRICE_PER_LEAD = {
       if (rowsPushed > 0) {
         totalRowsDelivered += rowsPushed;
 
-        const billableLeads = rowsPushed; // charge for exactly what was delivered
+        const billableLeads = rowsPushed;
         const batchCost     = parseFloat((billableLeads * pricePerLead).toFixed(3));
         totalCharged       += batchCost;
 
@@ -480,7 +474,7 @@ const PRICE_PER_LEAD = {
           console.log(`💳 Total charged   : $${totalCharged.toFixed(3)}`);
           console.log(`⏳ Remaining leads : ${remainingLeads} (needs $${remainingCost} more)`);
           console.log(`👉 Add funds at apify.com/billing and re-run.`);
-          await Actor.exit('Insufficient credits. Add funds at apify.com/billing and re-run.');
+          await Actor.exit({ exitCode: 1, statusMessage: `Insufficient credits. ${totalRowsDelivered} leads delivered before stopping. Add funds at apify.com/billing and re-run.` });
         }
       } else {
         console.log(`  ⚠️ Batch ${batch_number} — 0 rows pushed, skipping charge.`);
@@ -530,6 +524,7 @@ const PRICE_PER_LEAD = {
 
 } catch (err) {
   console.log('❌ Error:', err.message);
+  await Actor.exit({ exitCode: 1, statusMessage: err.message });
 }
 
-await Actor.exit();
+await Actor.exit({ exitCode: 0, statusMessage: `Done. ${totalRowsDelivered} leads delivered. $${totalCharged.toFixed(3)} charged.` });
