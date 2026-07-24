@@ -360,7 +360,12 @@ try {
 
             console.log(`  ✅ Batch ${batch_number} status:`, statusData.status);
 
-            if (statusData.status === 'Completed' || statusData.status === 'Failed') {
+            // EXIT POLLING — Completed, Failed, or Error
+            if (
+              statusData.status === 'Completed' ||
+              statusData.status === 'Failed'     ||
+              statusData.status === 'Error'
+            ) {
               return { ...statusData, job };
             }
 
@@ -381,12 +386,22 @@ try {
       const { job } = result;
       const { request_id, driveInputLink, batch_number } = job;
 
+      // ── STOP ACTOR IMMEDIATELY ON ERROR ──
+      if (result.status === 'Error') {
+        console.log(`  ❌ Batch ${batch_number} returned Error status. Stopping actor...`);
+        await Actor.exit({
+          exitCode      : 1,
+          statusMessage : `Batch ${batch_number} (request_id: ${request_id}) returned Error status. Process stopped.`
+        });
+      }
+
+      // ── SKIP BATCH ON FAILED ──
       if (result.status !== 'Completed') {
         console.log(`  ⚠️ Batch ${batch_number} did not complete. Skipping output.`);
         batchResults.push({
           batch_number,
           request_id,
-          status     : result.status || 'Error',
+          status     : result.status || 'Unknown',
           output_url : ''
         });
         allOutputLinks.push('');
