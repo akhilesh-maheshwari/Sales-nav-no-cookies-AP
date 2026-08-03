@@ -60,9 +60,31 @@ try {
   // ──────────────────────────────
   // 2. VALIDATE URL
   // ──────────────────────────────
-  if (!salesNavUrl.startsWith('https://www.linkedin.com/sales/')) {
-    throw new Error('Invalid Sales Navigator URL! Must start with https://www.linkedin.com/sales/');
+
+  // Missing https://
+  if (!salesNavUrl.startsWith('https://')) {
+    throw new Error('Enter a valid URL (including https://).');
   }
+
+  // Wrong domain (e.g. linkedin.io, missing www, etc.)
+  if (!salesNavUrl.startsWith('https://www.linkedin.com/sales/')) {
+    throw new Error('Wrong Sales Navigator URL.');
+  }
+
+  // Must be people or company search path
+  const validPaths = [
+    'https://www.linkedin.com/sales/search/people',
+    'https://www.linkedin.com/sales/search/company',
+  ];
+  if (!validPaths.some(p => salesNavUrl.startsWith(p))) {
+    throw new Error('Invalid Sales Navigator URL! Must be a people or company search URL.');
+  }
+
+  // Saved search
+  if (salesNavUrl.includes('savedSearchId=')) {
+    throw new Error('Saved search URLs are not supported here. Please try this URL through our main website, theboomerang.co. You can also place an order by uploading your saved search list.');
+  }
+
   console.log('✅ URL validated successfully.');
 
   // ──────────────────────────────
@@ -360,7 +382,6 @@ try {
 
             console.log(`  ✅ Batch ${batch_number} status:`, statusData.status);
 
-            // EXIT POLLING — Completed, Failed, or Error
             if (
               statusData.status === 'Completed' ||
               statusData.status === 'Failed'     ||
@@ -386,7 +407,6 @@ try {
       const { job } = result;
       const { request_id, driveInputLink, batch_number } = job;
 
-      // ── STOP ACTOR IMMEDIATELY ON ERROR ──
       if (result.status === 'Error') {
         console.log(`  ❌ Batch ${batch_number} returned Error status. Stopping actor...`);
         await Actor.exit({
@@ -395,7 +415,6 @@ try {
         });
       }
 
-      // ── SKIP BATCH ON FAILED ──
       if (result.status !== 'Completed') {
         console.log(`  ⚠️ Batch ${batch_number} did not complete. Skipping output.`);
         batchResults.push({
@@ -462,7 +481,6 @@ try {
       });
       allOutputLinks.push(outputLink);
 
-      // ── CHARGE AFTER DELIVERY — based on actual rows pushed ──
       let rowsPushed = 0;
       if (outputLink) {
         rowsPushed = await fetchAndPushDriveData(outputLink, batch_number);
