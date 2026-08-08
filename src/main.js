@@ -491,14 +491,13 @@ try {
       if (rowsPushed > 0) {
         totalRowsDelivered += rowsPushed;
 
-        const billableLeads = rowsPushed;
-        const batchCost     = parseFloat((billableLeads * pricePerLead).toFixed(3));
-        totalCharged       += batchCost;
+        const batchCost = parseFloat((leadCount * pricePerLead).toFixed(3));
+        totalCharged   += batchCost;
 
-        console.log(`  💳 Batch ${batch_number} — Charging ${billableLeads} leads @ $${pricePerLead}/lead ($${batchCost}). Total: $${totalCharged.toFixed(3)}`);
+        console.log(`  💳 Batch ${batch_number} — Charging ${leadCount} leads (input) @ $${pricePerLead}/lead ($${batchCost}). Total: $${totalCharged.toFixed(3)}`);
 
         try {
-          await Actor.charge({ eventName: chargeEventName, count: billableLeads });
+          await Actor.charge({ eventName: chargeEventName, count: leadCount });
         } catch (chargeErr) {
           const remainingLeads = rowCount - totalRowsDelivered;
           const remainingCost  = parseFloat((remainingLeads * pricePerLead).toFixed(3));
