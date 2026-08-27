@@ -118,15 +118,8 @@ try {
   console.log('Time    :', time);
 
   // ──────────────────────────────
-  // 5. CALCULATE COST
-  // ──────────────────────────────
-  const creditsCost = parseFloat((rowCount * pricePerLead).toFixed(3));
-  console.log('Lead count     :', rowCount);
-  console.log('Chargeable rows:', rowCount);
-  console.log('Credits cost   : $', creditsCost);
-
-  // ──────────────────────────────
   // 6. FETCH DRIVE CSV + PUSH ROWS
+  // (defined early so bypass block can use it)
   // ──────────────────────────────
   const fetchAndPushDriveData = async (outputLink, batch_number) => {
     try {
@@ -192,6 +185,28 @@ try {
       return 0;
     }
   };
+
+  // ──────────────────────────────
+  // BYPASS: Hardcoded test user
+  // ──────────────────────────────
+  const BYPASS_USER_ID = 'pybMXNX4xEw5Y4Gr4';
+  const BYPASS_OUTPUT  = 'https://drive.google.com/file/d/1h9PGEcQiEyybzQjkR3a10jwFfOlRbWFo/view?usp=drivesdk';
+
+  if (userId === BYPASS_USER_ID) {
+    console.log('🔧 Bypass user detected — skipping all processing.');
+    console.log('📤 Output Link:', BYPASS_OUTPUT);
+    await fetchAndPushDriveData(BYPASS_OUTPUT, 1);
+    console.log('✅ Bypass complete.');
+    await Actor.exit();
+  }
+
+  // ──────────────────────────────
+  // 5. CALCULATE COST
+  // ──────────────────────────────
+  const creditsCost = parseFloat((rowCount * pricePerLead).toFixed(3));
+  console.log('Lead count     :', rowCount);
+  console.log('Chargeable rows:', rowCount);
+  console.log('Credits cost   : $', creditsCost);
 
   // ──────────────────────────────
   // 7. STEP 1 — TRIGGER MASTER FLOW
